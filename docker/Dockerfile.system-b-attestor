@@ -1,0 +1,41 @@
+# System B attestor. Built from the repository root
+# (docker build -f docker/Dockerfile.system-b-attestor .). Signing keys live only in the
+# mounted volume at /var/lib/arithmos; a one-time *_PRIVATE_KEY variable is written there
+# on first boot and removed from the process environment.
+FROM node:24-bookworm-slim
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=8080 \
+    ARITHMOS_VOLUME_DIR=/var/lib/arithmos \
+    ARITHMOS_MARKET_ATTESTOR_KEY_FILE=/var/lib/arithmos/market-attestor-key
+
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends gosu \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm init -y \
+  && npm install --omit=dev --no-audit --no-fund --save-exact ethers@6.17.0
+
+COPY --chown=node:node services/system-b-attestor-service.mjs ./system-b-attestor-service.mjs
+COPY --chown=node:node services/system-b-proof-verifier.mjs ./system-b-proof-verifier.mjs
+COPY --chown=node:node services/system-b-registration-attestation.mjs ./system-b-registration-attestation.mjs
+COPY --chown=node:node services/system-b-chains.mjs ./system-b-chains.mjs
+COPY --chown=node:node services/system-b-ondo-tokens.mjs ./system-b-ondo-tokens.mjs
+COPY --chown=node:node services/robinhood-asset-allowlist.mjs ./robinhood-asset-allowlist.mjs
+COPY --chown=node:node services/market-registration-attestation.mjs ./market-registration-attestation.mjs
+COPY --chown=node:node services/system-b-chain-activation.mjs ./system-b-chain-activation.mjs
+COPY --chown=node:node services/system-b-vault-artifact.mjs ./system-b-vault-artifact.mjs
+COPY --chown=node:node services/market-rpc-provider.mjs ./market-rpc-provider.mjs
+COPY --chown=node:node services/system-b-roles.json ./system-b-roles.json
+COPY --chown=node:node services/system-b-artifacts ./system-b-artifacts
+COPY docker/market-service-entrypoint.sh \
+  /usr/local/bin/market-service-entrypoint.sh
+
+RUN chmod 0755 /usr/local/bin/market-service-entrypoint.sh
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT||8080}/healthz`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ENTRYPOINT ["/usr/local/bin/market-service-entrypoint.sh"]
+CMD ["node", "system-b-attestor-service.mjs"]

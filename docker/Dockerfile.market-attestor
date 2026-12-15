@@ -1,0 +1,35 @@
+FROM node:24-bookworm-slim
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=8080 \
+    ARITHMOS_VOLUME_DIR=/var/lib/arithmos \
+    ARITHMOS_MARKET_ATTESTOR_KEY_FILE=/var/lib/arithmos/market-attestor-key
+
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends gosu \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm init -y \
+  && npm install --omit=dev --no-audit --no-fund --save-exact ethers@6.17.0
+
+COPY --chown=node:node services/market-rpc-provider.mjs \
+  ./market-rpc-provider.mjs
+COPY --chown=node:node services/market-bridge-proof-verifier.mjs \
+  ./market-bridge-proof-verifier.mjs
+COPY --chown=node:node services/market-registration-attestation.mjs \
+  ./market-registration-attestation.mjs
+COPY --chown=node:node services/robinhood-asset-allowlist.mjs \
+  ./robinhood-asset-allowlist.mjs
+COPY --chown=node:node services/market-attestor-service.mjs \
+  ./market-attestor-service.mjs
+COPY docker/market-service-entrypoint.sh \
+  /usr/local/bin/market-attestor-entrypoint.sh
+
+RUN chmod 0755 /usr/local/bin/market-attestor-entrypoint.sh
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["node", "-e", "fetch(`http://127.0.0.1:${process.env.PORT||8080}/healthz`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ENTRYPOINT ["/usr/local/bin/market-attestor-entrypoint.sh"]
+CMD ["node", "market-attestor-service.mjs"]

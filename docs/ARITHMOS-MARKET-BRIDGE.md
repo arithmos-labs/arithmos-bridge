@@ -1,0 +1,90 @@
+# Arithmos Markets bridge: design and release status
+
+## Chosen product rules
+
+- Robinhood Chain is the source of market assets. Each market is identified by the exact Robinhood token contract address, not by its ticker or display name.
+- Robinhood custody uses one shared, multi-market vault. Accounting is keyed by the market and unique deposit/return IDs.
+- Arithmos creates one 18-decimal ERC-20 mirror per Robinhood market. A confirmed gross source deposit mints the same gross amount on Arithmos; the 1% fee portion is held in a protocol fee reserve, and the net portion goes to the user's Arithmos UserVault or backing position.
+- Add Backing deposits the matching Robinhood token and creates a seven-day-minimum-lock Arithmos backing position. Unshield and backing exits return the matching source token through the same cross-chain settlement path.
+- Robinhood fees are allocated 0.20% to the creator, 0.50% to eligible backers, and 0.30% to the Foundation. Unallocated backer share and rounding remainder go to the Foundation.
+- The Arithmos-side 1% fee mirror is burned only after attestors verify that the corresponding Robinhood fee claim completed. UserVault-to-UserVault transfers have no bridge fee.
+- A 2-of-3 independent attestor quorum verifies final source and destination events. A relayer pays Arithmos transaction gas; the user pays Robinhood transaction gas.
+- An operations EOA is configured immutably. It can immediately sweep all balances from a selected source market or Arithmos vault/system module. Sweeping Robinhood custody or the Arithmos gateway permanently pauses that bridge contract. The EOA has no timelock or multisig protection.
+- A UserVault is a contract belonging to one connected EOA. The EOA is not the Arithmos market-token recipient. Market tokens may only be transferred to registered user or system vaults, except an authorized vault may transfer to the fixed operations EOA during emergency sweep.
+
+## Contract roles
+
+### Robinhood Chain
+
+`RobinhoodMarketVault` is the shared custody and market-accounting contract. It records exact source token addresses, deposit purposes, creator/backer fee balances, return requests, refunds, and cancellation tombstones. Attested registrations and return/refund proofs bind each operation to both chains and exact transaction logs.
+
+### Arithmos
+
+- `ArithmosUserVaultFactory` creates one deterministic UserVault per EOA and stores the immutable emergency operations address.
+- `ArithmosMarketTokenFactory` registers one market token per exact Robinhood source address and carries the same emergency operations address into each token.
+- `ArithmosMarketBridgeGateway` mints confirmed Shield/Add Backing amounts, escrows return amounts, finalizes source releases, cancels expired requests, and burns fee mirrors after verified source claims.
+- `ArithmosBackingVault` stores positions and unlock times.
+- `ArithmosFeeBurnReserve` stores bridge-fee mirrors until attested payout/burn.
+
+### Off-chain services
+
+- Three separately operated `market-attestor-service.mjs` instances verify both public RPCs, source and destination contract state, finality, exact transaction logs, amounts, vault ownership, deadlines, and typed-data domains before signing.
+- `market-relayer-service.mjs` scans confirmed events, keeps independent source/destination cursors on persistent storage, verifies a distinct 2-of-3 quorum, submits transactions, and exposes authenticated recovery endpoints for the two-stage deposit/return cancellation process.
+- The portal's Pons lookup verifies an exact PonsFamily listing against the reported Robinhood launch event and token metadata, then gets price/logo metadata from DEX Screener where available. It also checks the configured Arithmos factory mapping before routing an existing market.
+
+## Cancellation safety
+
+An expired Shield deposit cannot be refunded based only on “no credit found.” An attested destination `DepositCancelled` tombstone must be finalized before the source refund. Likewise, an expired Arithmos return request first writes a permanent cancellation marker on Robinhood. Arithmos restores the returned tokens only after that source marker is finalized. These tombstones prevent a delayed old proof from crediting or releasing the same asset after cancellation.
+
+## Emergency sweep consequence
+
+The fixed operations EOA can move all balances held by a chosen UserVault, backing vault, fee reserve, gateway, or Robinhood source vault directly to itself. A sweep from Robinhood custody or the Arithmos gateway permanently disables normal bridge activity for that contract. A sweep from a UserVault or backing/fee module does not provide user-by-user recovery or automatically repair accounting; users may lose their assets and claims. If the EOA key is compromised, the attacker can drain any vault balance and permanently lock bridge flows. The configured address must be reviewed before deployment.
+
+## Implemented locally
+
+- Source custody, exact-CA market registration, fee allocation, deposits, backing, returns, refunds, emergency sweeps, and permanent pause.
+- Arithmos per-user vault and per-market ERC-20 factory, gateway settlement, backing positions, fee reserve, emergency sweeps, and EOA recipient restrictions.
+- Three-attestor service configuration and typed proof verification.
+- Confirmed-event relayer with persistent independent cursors, quorum signature checks, and authenticated cancellation/recovery triggers.
+- Pons listing and Robinhood on-chain launch verification; live DEX price/logo lookup; Arithmos factory mapping verification.
+- Portal transaction paths for market registration, Shield, Add Backing, UserVault transfer, Unshield, backing exit, fee claims, and the one-time faucet. Writes remain gated by deployed-contract bytecode and service health; there are no simulated successes.
+- Portal status APIs read source and destination receipts, pending return records, open backing positions, fee balances, and the corresponding fee burn from the configured public RPCs. Backing history fails closed when the configured scan range exceeds its bounded live-RPC limit.
+- Browser action authorization keeps the password and ML-DSA private key local. The isolated service verifies ML-DSA and wallet signatures and issues a short-lived ECDSA permit; the EVM verifier checks the exact action, registered key commitment, wallet signature, permit signer, chain, and expiry. This is not native on-chain ML-DSA.
+- Local tests cover fee accounting, cancellation tombstones, exact market identity, vault restrictions, direct emergency sweep, an authorized relayed UserVault transfer, and portal status handling.
+
+## Mainnet contract deployment
+
+The market contracts were deployed to Robinhood Chain 4663 and Arithmos 7777002 and checked against both public RPCs. The deployment script verified runtime bytecode, constructor roles, attestor sets, and the linked factory, gateway, backing, and fee modules. This confirms deployment and wiring only; it is not a source-code verification or an independent security audit.
+
+| Contract | Chain | Address |
+| --- | --- | --- |
+| Shared Robinhood market vault | Robinhood 4663 | `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` |
+| UserVault factory | Arithmos 7777002 | `0x731bE9e7C886c08CAD225033F2Ec6255b46AAd68` |
+| Market-token factory | Arithmos 7777002 | `0xDf22Bc6D7CDcCB546A67855DbCDc5c38Ea328202` |
+| Action verifier | Arithmos 7777002 | `0x88F573C850949a4554c4AC312b15EA6Df8160DF2` |
+| Fee-burn reserve | Arithmos 7777002 | `0x005EE28552E0558D1Bf815efBa2e6340c4975D23` |
+| Market gateway | Arithmos 7777002 | `0x942227432CCE49295FF0B66Fa77e9cb7689307b8` |
+| Backing vault | Arithmos 7777002 | `0x7dcfCf3bFD0ab6275f640A0c95d827A7F0295d87` |
+| Native faucet | Arithmos 7777002 | `0xB5bbD31064f863518bD81832a3190070E5DaFf10` |
+
+The faucet has a per-wallet one-time claim guard and a maximum global claim count of `uint256.max`; it is currently unfunded. No faucet ARITHM has been transferred.
+
+## Not live or production-ready
+
+The contracts are deployed, but no market is registered and the bridge, attestors, action-auth service, relayer, faucet, and API/indexer are not configured for public use. The faucet is unfunded. Portal mainnet writes remain gated. The immutable operations EOA can sweep user and system vault balances directly, without a timelock or multisig. The deployed code has not received an independent security audit. ML-DSA is verified off-chain because Arithmos has no ML-DSA precompile; the JavaScript implementation and key-management model still require independent product security review.
+
+The following work remains before a production release:
+
+1. Finish full-flow test coverage for fee-claim submission, return cancellation recovery, and browser-to-relayer action authorization; then run one release test against independently operated services and both target chains.
+2. Complete an independent security review of the Solidity and JavaScript ML-DSA/action-authorization boundaries, including the immutable emergency sweep, service signing keys, relayer limits, and key rotation.
+3. Provision separate persistent keys and volumes for the three market attestors, action-auth signer, relayer, and API/indexer services on Railway. No signer private keys are present in the deployment repository.
+4. Start the persistent indexer, API, action-auth service, three attestors, relayer, and faucet on Railway. Use the Robinhood vault deployment block `134234091` as the source scan start.
+5. Fund the faucet only after confirming its budget; the deployed contract has no withdrawal path.
+6. Run one low-value live Shield → credit → Unshield → source release → finalization cycle, plus Add Backing → seven-day lock → exit, fee claim/burn, faucet replay rejection, and cancellation recovery.
+7. Complete the independent review and confirm service budgets and recovery procedures, then connect `markets.arithmos.fun` with TLS only after the full live cycle passes.
+
+## Deployment sequence and safety gate
+
+The contracts are already deployed. Do not enable customer transactions until the remaining service, independent-review, and full-flow test requirements above pass.
+
+The deployment script (kept in the private operations repository) defaults to a read-only preflight, requires `--execute` to broadcast, validates the two chain IDs and role addresses, checkpoints public transaction data locally, and verifies on-chain constructor/module values. Never place signer keys in the role JSON or manifest.

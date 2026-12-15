@@ -1,0 +1,25 @@
+{
+  "name": "arithmos-bridge",
+  "private": true,
+  "type": "module",
+  "description": "Off-chain services for Arithmos: relayers, 2-of-3 attestors, the chain activator and the ML-DSA action authorization service.",
+  "scripts": {
+    "start:bridge-attestor": "node services/bridge-attestor-service.mjs",
+    "start:bridge-relayer": "node services/bridge-relayer-service.mjs",
+    "start:market-attestor": "node services/market-attestor-service.mjs",
+    "start:market-relayer": "node services/market-relayer-service.mjs",
+    "start:system-b-attestor": "node services/system-b-attestor-service.mjs",
+    "start:system-b-relayer": "node services/system-b-relayer-service.mjs",
+    "start:system-b-activator": "node services/system-b-activator-service.mjs",
+    "start:action-auth": "node services/action-auth-service.mjs",
+    "test": "node --test services/*.test.mjs"
+  },
+  "dependencies": {
+    "@theqrl/mldsa87": "2.2.0",
+    "ethers": "^6.17.0"
+  },
+  "devDependencies": {
+    "ganache": "^7.9.2",
+    "solc": "^0.8.39"
+  }
+}

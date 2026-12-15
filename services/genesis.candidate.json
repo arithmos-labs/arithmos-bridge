@@ -1,0 +1,106 @@
+{
+  "config": {
+    "chainId": 7777002,
+    "berlinBlock": 0,
+    "londonBlock": 0,
+    "qbft": {
+      "blockperiodseconds": 2,
+      "emptyblockperiodseconds": 2,
+      "epochlength": 30000,
+      "requesttimeoutseconds": 4,
+      "blockreward": "1268391679350583460"
+    },
+    "transitions": {
+      "qbft": [
+        {
+          "block": 15768001,
+          "blockreward": "634195839675291730"
+        },
+        {
+          "block": 31536001,
+          "blockreward": "317097919837645865"
+        },
+        {
+          "block": 47304001,
+          "blockreward": "158548959918822932"
+        },
+        {
+          "block": 63072001,
+          "blockreward": "79274479959411466"
+        },
+        {
+          "block": 78840001,
+          "blockreward": "39637239979705733"
+        },
+        {
+          "block": 94608001,
+          "blockreward": "19818619989852866"
+        },
+        {
+          "block": 110376001,
+          "blockreward": "9909309994926433"
+        },
+        {
+          "block": 126144001,
+          "blockreward": "4954654997463216"
+        },
+        {
+          "block": 141912001,
+          "blockreward": "2477327498731608"
+        },
+        {
+          "block": 157680001,
+          "blockreward": "1238663749365804"
+        },
+        {
+          "block": 173448001,
+          "blockreward": "619331874682902"
+        },
+        {
+          "block": 189216001,
+          "blockreward": "309665937341451"
+        },
+        {
+          "block": 204984001,
+          "blockreward": "154832968670725"
+        },
+        {
+          "block": 220752001,
+          "blockreward": "77416484335362"
+        },
+        {
+          "block": 236520001,
+          "blockreward": "38708242167681"
+        },
+        {
+          "block": 252288001,
+          "blockreward": "19354121083840"
+        },
+        {
+          "block": 268056001,
+          "blockreward": "9677060541920"
+        },
+        {
+          "block": 283824001,
+          "blockreward": "4838530270960"
+        },
+        {
+          "block": 299592001,
+          "blockreward": "2419265135480"
+        },
+        {
+          "block": 315360001,
+          "blockreward": "0"
+        }
+      ]
+    }
+  },
+  "nonce": "0x0",
+  "timestamp": "0x0",
+  "extraData": "0xf84fa00000000000000000000000000000000000000000000000000000000000000000ea94014da3d809df11bb31be965aad8a9ae462ce3dfa9410187bc82835d1a5294f46cfd90f50fd96acec77c080c0",
+  "gasLimit": "0x1c9c380",
+  "difficulty": "0x1",
+  "mixHash": "0x63746963616c2062797a616e74696e65206661756c7420746f6c6572616e6365",
+  "coinbase": "0x0000000000000000000000000000000000000000",
+  "alloc": {}
+}

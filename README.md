@@ -1,0 +1,68 @@
+# Arithmos Bridge
+
+Off-chain services and contracts that move assets between source chains and Arithmos (chain `7777002`). Every cross-chain message is checked by a 2-of-3 quorum of independently operated attestors before a relayer submits it.
+
+| | |
+| --- | --- |
+| Arithmos chain ID | `7777002` (`0x76aaea`) |
+| Quorum | 2 of 3 attestors |
+| Action signatures | ML-DSA-87 (post-quantum) |
+| Public RPC | https://rpc.arithmos.fun |
+| Explorer | https://explorer.arithmos.fun |
+
+## Repository layout
+
+```
+services/    Node.js services and their tests
+contracts/   Solidity contracts for custody, gateways, market tokens and vaults
+docker/      One image per service, plus the shared entrypoints
+docs/        Design notes for the market bridge and action authorization
+```
+
+## Services
+
+| Service | What it does |
+| --- | --- |
+| `bridge-attestor-service.mjs` | Verifies ARITHM bridge deposits, refunds and returns against both chains, then signs them |
+| `bridge-relayer-service.mjs` | Scans confirmed bridge events, collects a 2-of-3 quorum and submits the transaction |
+| `market-attestor-service.mjs` | Verifies market registrations, shields and unshields before signing |
+| `market-relayer-service.mjs` | Relays market deposits and returns once a quorum has signed |
+| `system-b-attestor-service.mjs` | Attestor for System B market vaults on each supported source chain |
+| `system-b-relayer-service.mjs` | Relayer for System B: mints market tokens on shield, releases source tokens on unshield |
+| `system-b-activator-service.mjs` | Activates a vetted source chain on request: deploys the canonical vault, collects 2-of-3 approvals and adds the chain to the hub, refunding the user if anything fails first |
+| `action-auth-service.mjs` | Checks ML-DSA-87 signatures on user actions before they reach the chain |
+
+Attestors read from public RPC endpoints only and verify finality, exact transaction logs, amounts, deadlines and typed-data domains before they sign. Relayers keep their scan cursors on persistent storage, so a restart never skips or repeats an event.
+
+## Keys
+
+Signing keys never live in this repository or in an image. On first boot a service reads its key from a one-time `*_PRIVATE_KEY` variable, writes it to the mounted volume at `/var/lib/arithmos`, and removes it from the process environment. Service-to-service calls use bearer tokens of at least 32 characters, also supplied through the environment.
+
+## Run the tests
+
+Requires Node.js 22 or newer.
+
+```bash
+npm install
+npm test
+```
+
+The tests compile the contracts with `solc` and run them on a local `ganache` chain. Nothing connects to a live network.
+
+## Build an image
+
+Build from the repository root, choosing the service's Dockerfile:
+
+```bash
+docker build -f docker/Dockerfile.market-relayer -t arithmos-market-relayer .
+```
+
+## Documentation
+
+- [Market bridge design](docs/ARITHMOS-MARKET-BRIDGE.md)
+- [Action authorization](docs/ARITHMOS-ACTION-AUTH.md)
+- Developer docs: https://docs.arithmos.fun
+
+## License
+
+Apache License 2.0. See [LICENSE](LICENSE).

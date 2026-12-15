@@ -1,0 +1,29 @@
+FROM node:24-bookworm-slim
+
+ENV NODE_ENV=production \
+    HOST=0.0.0.0 \
+    PORT=8080 \
+    ARITHMOS_VOLUME_DIR=/var/lib/arithmos \
+    ARITHMOS_BRIDGE_KEY_FILE=/var/lib/arithmos/bridge-key
+
+WORKDIR /app
+
+RUN apt-get update \
+  && apt-get install -y --no-install-recommends gosu \
+  && rm -rf /var/lib/apt/lists/* \
+  && npm init -y \
+  && npm install --omit=dev --no-audit --no-fund --save-exact ethers@6.17.0
+
+COPY --chown=node:node services/bridge-proof-verifier.mjs \
+  ./bridge-proof-verifier.mjs
+COPY --chown=node:node services/bridge-attestor-service.mjs \
+  ./bridge-attestor-service.mjs
+COPY docker/bridge-service-entrypoint.sh \
+  /usr/local/bin/bridge-service-entrypoint.sh
+
+RUN chmod 0755 /usr/local/bin/bridge-service-entrypoint.sh
+EXPOSE 8080
+HEALTHCHECK --interval=30s --timeout=5s --start-period=30s --retries=3 \
+  CMD ["node", "-e", "const fs=require('node:fs'); if(process.env.ARITHMOS_ACTION==='bridge-keygen') process.exit(fs.existsSync(process.env.ARITHMOS_BRIDGE_KEY_FILE||'/var/lib/arithmos/bridge-key')?0:1); fetch(`http://127.0.0.1:${process.env.PORT||8080}/healthz`).then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+ENTRYPOINT ["/usr/local/bin/bridge-service-entrypoint.sh"]
+CMD ["node", "bridge-attestor-service.mjs"]

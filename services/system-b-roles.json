@@ -1,0 +1,16 @@
+{
+  "destinationChainId": 7777002,
+  "operations": "0xf8cFa890a8478d36E4F692Bced6A3C74e41A4CAA",
+  "foundation": "0x503B9118f427c2A6684CF63c07CF30CA693Ea044",
+  "attestors": [
+    "0x840a89F90b24CbFaAADdf5e51477B8c4B942489f",
+    "0x98d7D8f7bdbc029acBb0A2D25AF4Ec9eF229F616",
+    "0xe0b26828eee4D228C8b43E908A0B6Aa69eBe19F1"
+  ],
+  "attestorThreshold": 2,
+  "marketRelayer": "0xc85B7aC8E7699ec03D9915f09381C593871C1D1f",
+  "actionAuthSigner": "0x8d159EE6592eEDd3fe1a475ba9f4Db186b9Ec4B2",
+  "deployer": "0x6969f2DeB392BF2670F12CB5F63e62A41F2aa44D",
+  "activator": "0x6969E9E0CAFb2f3771bBefC43ACdeC3CD960A7B0",
+  "arithmosAdmin": "0x6969f2DeB392BF2670F12CB5F63e62A41F2aa44D"
+}
