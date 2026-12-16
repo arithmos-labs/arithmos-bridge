@@ -54,24 +54,38 @@ The fixed operations EOA can move all balances held by a chosen UserVault, backi
 
 ## Mainnet contract deployment
 
-The market contracts were deployed to Robinhood Chain 4663 and Arithmos 7777002 and checked against both public RPCs. The deployment script verified runtime bytecode, constructor roles, attestor sets, and the linked factory, gateway, backing, and fee modules. This confirms deployment and wiring only; it is not a source-code verification or an independent security audit.
+The current (V2) market contracts are deployed on Arithmos 7777002, with one source vault on each active source chain. These are the addresses the live service reports at `https://markets.arithmos.fun/market-api/readiness`. The deployment script verified runtime bytecode, constructor roles, attestor sets, and the linked factory, gateway, backing, and fee modules. This confirms deployment and wiring only; it is not a source-code verification or an independent security audit.
 
-| Contract | Chain | Address |
-| --- | --- | --- |
-| Shared Robinhood market vault | Robinhood 4663 | `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` |
-| UserVault factory | Arithmos 7777002 | `0x731bE9e7C886c08CAD225033F2Ec6255b46AAd68` |
-| Market-token factory | Arithmos 7777002 | `0xDf22Bc6D7CDcCB546A67855DbCDc5c38Ea328202` |
-| Action verifier | Arithmos 7777002 | `0x88F573C850949a4554c4AC312b15EA6Df8160DF2` |
-| Fee-burn reserve | Arithmos 7777002 | `0x005EE28552E0558D1Bf815efBa2e6340c4975D23` |
-| Market gateway | Arithmos 7777002 | `0x942227432CCE49295FF0B66Fa77e9cb7689307b8` |
-| Backing vault | Arithmos 7777002 | `0x7dcfCf3bFD0ab6275f640A0c95d827A7F0295d87` |
-| Native faucet | Arithmos 7777002 | `0xB5bbD31064f863518bD81832a3190070E5DaFf10` |
+Arithmos 7777002:
+
+| Contract | Address |
+| --- | --- |
+| Market gateway (Shield mint and Unshield return) | `0x6d5058b6E4AA2Ba214dC75a003250F70d4EDe482` |
+| UserVault factory (one UserVault per user) | `0xEC77B401D07a95632BECB2842Dd7E82FE90BbDd1` |
+| Backing vault | `0xf3BF81EbDDb4E1b8c8724422447044087B4dF422` |
+| Market-token factory | `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` |
+| Action verifier | `0xC0881Fa80bF0a378d07c54554195CBf9F2CF17Bc` |
+| Fee-burn reserve | `0x23e819726a39f6363747674fc470CDF5Fd77983E` |
+| Native faucet | `0xB5bbD31064f863518bD81832a3190070E5DaFf10` |
+| UserVault relayer (sender) | `0xc85B7aC8E7699ec03D9915f09381C593871C1D1f` |
+
+Source vaults:
+
+| Chain | Source vault |
+| --- | --- |
+| Robinhood Chain 4663 | `0x6d5058b6E4AA2Ba214dC75a003250F70d4EDe482` |
+| Ethereum 1 | `0xEC77B401D07a95632BECB2842Dd7E82FE90BbDd1` |
+| BNB Chain 56 | `0x698fdcF71fa3eFDb5c551D1a6b0D0BabE776Da34` |
+
+The same deployer deploys on every chain, so one address can belong to different contracts on different chains (for example `0x6d50…e482` is the Robinhood source vault and the Arithmos market gateway). Always read an address together with its chain ID.
+
+The first (V1) deployment is retired and no longer used by the service: Robinhood vault `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` on chain 4663, and on Arithmos the UserVault factory `0x731bE9e7C886c08CAD225033F2Ec6255b46AAd68`, market-token factory `0xDf22Bc6D7CDcCB546A67855DbCDc5c38Ea328202`, action verifier `0x88F573C850949a4554c4AC312b15EA6Df8160DF2`, fee-burn reserve `0x005EE28552E0558D1Bf815efBa2e6340c4975D23`, market gateway `0x942227432CCE49295FF0B66Fa77e9cb7689307b8` and backing vault `0x7dcfCf3bFD0ab6275f640A0c95d827A7F0295d87`.
 
 The faucet has a per-wallet one-time claim guard and a maximum global claim count of `uint256.max`; it is currently unfunded. No faucet ARITHM has been transferred.
 
 ## Not live or production-ready
 
-The contracts are deployed, but no market is registered and the bridge, attestors, action-auth service, relayer, faucet, and API/indexer are not configured for public use. The faucet is unfunded. Portal mainnet writes remain gated. The immutable operations EOA can sweep user and system vault balances directly, without a timelock or multisig. The deployed code has not received an independent security audit. ML-DSA is verified off-chain because Arithmos has no ML-DSA precompile; the JavaScript implementation and key-management model still require independent product security review.
+Markets are registered and Shield and Unshield run for Robinhood Chain, Ethereum and BNB Chain through the attestors, action-auth service, relayer and API/indexer. The faucet is unfunded. Portal mainnet writes remain gated. The immutable operations EOA can sweep user and system vault balances directly, without a timelock or multisig. The deployed code has not received an independent security audit. ML-DSA is verified off-chain because Arithmos has no ML-DSA precompile; the JavaScript implementation and key-management model still require independent product security review.
 
 The following work remains before a production release:
 
