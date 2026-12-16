@@ -81,11 +81,11 @@ The same deployer deploys on every chain, so one address can belong to different
 
 The first (V1) deployment is retired and no longer used by the service: Robinhood vault `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` on chain 4663, and on Arithmos the UserVault factory `0x731bE9e7C886c08CAD225033F2Ec6255b46AAd68`, market-token factory `0xDf22Bc6D7CDcCB546A67855DbCDc5c38Ea328202`, action verifier `0x88F573C850949a4554c4AC312b15EA6Df8160DF2`, fee-burn reserve `0x005EE28552E0558D1Bf815efBa2e6340c4975D23`, market gateway `0x942227432CCE49295FF0B66Fa77e9cb7689307b8` and backing vault `0x7dcfCf3bFD0ab6275f640A0c95d827A7F0295d87`.
 
-The faucet has a per-wallet one-time claim guard and a maximum global claim count of `uint256.max`; it is currently unfunded. No faucet ARITHM has been transferred.
+The faucet has a per-wallet one-time claim guard and a maximum global claim count of `uint256.max`; it is funded with ARITHM and has paid six claims of 10 ARITHM each (999,940 ARITHM left on 2026-12-16).
 
 ## Not live or production-ready
 
-Markets are registered and Shield and Unshield run for Robinhood Chain, Ethereum and BNB Chain through the attestors, action-auth service, relayer and API/indexer. The faucet is unfunded. Portal mainnet writes remain gated. The immutable operations EOA can sweep user and system vault balances directly, without a timelock or multisig. The deployed code has not received an independent security audit. ML-DSA is verified off-chain because Arithmos has no ML-DSA precompile; the JavaScript implementation and key-management model still require independent product security review.
+Markets are registered and Shield and Unshield run for Robinhood Chain, Ethereum and BNB Chain through the attestors, action-auth service, relayer and API/indexer. Portal mainnet writes remain gated. The immutable operations EOA can sweep user and system vault balances directly, without a timelock or multisig. The deployed code has not received an independent security audit. ML-DSA is verified off-chain because Arithmos has no ML-DSA precompile; the JavaScript implementation and key-management model still require independent product security review.
 
 The following work remains before a production release:
 
