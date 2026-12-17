@@ -130,3 +130,10 @@ test("V3: a salt that is not guarded by the activator is refused before anything
   assert.throws(() => predictVaultV3Address({ ...roles, vaultSalt: `${stranger.address.toLowerCase()}00${"88".repeat(11)}` }), /start with the activator/);
   assert.throws(() => predictVaultV3Address({ ...roles, vaultSalt: `${activator.address.toLowerCase()}01${"88".repeat(11)}` }), /21st byte/);
 });
+
+test("V3: the committed roles and creation code give the mainnet vault address 0x8888…8888", async () => {
+  const { loadSystemBRoles } = await import("./system-b-attestor-service.mjs");
+  const mainnet = await loadSystemBRoles(fileURLToPath(new URL("./system-b-roles-v3.json", import.meta.url)));
+  // Any change to the vault code or its roles moves this address; re-mine the salt if it does.
+  assert.equal(predictVaultV3Address(mainnet), "0x8888da0d17469eD2e4498Cc4415224E669Bc8888");
+});
