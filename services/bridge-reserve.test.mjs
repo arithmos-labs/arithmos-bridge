@@ -171,7 +171,7 @@ test("reserve enforces quorum, per-CA caps, replay protection, and return accoun
   });
   t.after(() => ganacheProvider.disconnect());
 
-  const provider = new BrowserProvider(ganacheProvider);
+  const provider = new BrowserProvider(ganacheProvider, undefined, { cacheTimeout: -1 });
   const deployerSigner = await provider.getSigner(deployer.address);
   const reserveAddress = genesisAccount.address;
   await provider.send("evm_setAccountCode", [reserveAddress, genesisAccount.account.code]);
@@ -513,7 +513,7 @@ test("production allocation builder funds the EOA pool and locks team vesting", 
     logging: { quiet: true },
   });
   t.after(() => provider.disconnect());
-  const rpc = new BrowserProvider(provider);
+  const rpc = new BrowserProvider(provider, undefined, { cacheTimeout: -1 });
   await rpc.send("evm_setAccountCode", [TEAM_VESTING_ADDRESS, teamVesting.account.code]);
   for (const [slot, value] of Object.entries(teamVesting.account.storage)) {
     await rpc.send("evm_setAccountStorageAt", [TEAM_VESTING_ADDRESS, slot, value]);
@@ -576,8 +576,8 @@ test("verified source deposits and return locks settle across two local chains",
     await Promise.all([sourceGanache.disconnect(), destinationGanache.disconnect()]);
   });
 
-  const sourceProvider = new BrowserProvider(sourceGanache);
-  const destinationProvider = new BrowserProvider(destinationGanache);
+  const sourceProvider = new BrowserProvider(sourceGanache, undefined, { cacheTimeout: -1 });
+  const destinationProvider = new BrowserProvider(destinationGanache, undefined, { cacheTimeout: -1 });
   const sourceDeployer = await sourceProvider.getSigner(deployer.address);
   const destinationDeployer = await destinationProvider.getSigner(deployer.address);
   const depositorSigner = await sourceProvider.getSigner(depositor.address);
@@ -850,7 +850,7 @@ test("Robinhood vault locks testARITHM deposits and releases only attested retur
     },
   });
   t.after(() => ganacheProvider.disconnect());
-  const provider = new BrowserProvider(ganacheProvider);
+  const provider = new BrowserProvider(ganacheProvider, undefined, { cacheTimeout: -1 });
   const deployerSigner = await provider.getSigner(deployer.address);
   const depositorSigner = await provider.getSigner(depositor.address);
 
