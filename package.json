@@ -12,7 +12,9 @@
     "start:system-b-relayer": "node services/system-b-relayer-service.mjs",
     "start:system-b-activator": "node services/system-b-activator-service.mjs",
     "start:action-auth": "node services/action-auth-service.mjs",
-    "test": "node --test services/*.test.mjs"
+    "test": "node --test services/*.test.mjs test/v3/*.test.mjs",
+    "build:v3": "node scripts/build-v3.mjs",
+    "test:v3": "node --test test/v3/*.test.mjs"
   },
   "dependencies": {
     "@theqrl/mldsa87": "2.2.0",

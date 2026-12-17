@@ -15,6 +15,9 @@ Off-chain services and contracts that move assets between source chains and Arit
 ```
 services/    Node.js services and their tests
 contracts/   Solidity contracts for custody, gateways, market tokens and vaults
+             (contracts/v3: the ownerless version 3 market contracts)
+scripts/     Build script for the version 3 contracts
+test/v3/     Tests for the version 3 contracts
 docker/      One image per service, plus the shared entrypoints
 docs/        Design notes for the market bridge and action authorization
 ```
@@ -65,4 +68,5 @@ docker build -f docker/Dockerfile.market-relayer -t arithmos-market-relayer .
 
 ## License
 
-Apache License 2.0. See [LICENSE](LICENSE).
+- The version 3 market contracts in `contracts/v3/` are under the Business Source License 1.1. See [contracts/v3/LICENSE](contracts/v3/LICENSE). You may read, test, fork and build on them, and integrate with the official Arithmos deployments, but you may not deploy them or a derivative in production before the change date. On 2028-12-18 they become available under GPL-3.0-or-later.
+- Everything else in this repository is under the Apache License 2.0. See [LICENSE](LICENSE).
