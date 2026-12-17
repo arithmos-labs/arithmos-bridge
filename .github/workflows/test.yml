@@ -21,5 +21,9 @@ jobs:
       - run: npm install --no-audit --no-fund
       - name: Build the version 3 contracts
         run: npm run build:v3
-      - name: Run all tests
-        run: npm test
+      - name: Version 3 contract tests
+        run: npm run test:v3
+      - name: Service tests
+        # One file at a time: the relayer tests poll local chains and are
+        # sensitive to CPU contention on shared runners.
+        run: node --test --test-concurrency=1 services/*.test.mjs
