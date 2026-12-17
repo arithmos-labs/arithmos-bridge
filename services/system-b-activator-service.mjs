@@ -21,7 +21,8 @@ import { pathToFileURL } from "node:url";
 import { Contract, TypedDataEncoder, Wallet, getAddress, verifyMessage, verifyTypedData } from "ethers";
 import { ARITHMOS_CHAIN_ID, DEFAULT_CONFIRMATIONS, chainById } from "./system-b-chains.mjs";
 import { gasPrice, l1Fee, withMargin } from "./system-b-gas.mjs";
-import { vaultDeployData } from "./system-b-vault-artifact.mjs";
+import { CREATEX_ADDRESS, predictVaultV3Address, vaultDeployData, vaultV3DeployData } from "./system-b-vault-artifact.mjs";
+import { marketsContractVersion } from "./system-b-contract-version.mjs";
 import { createSourceProviderPool, loadSystemBRoles } from "./system-b-attestor-service.mjs";
 import { createMarketRpcProvider } from "./market-rpc-provider.mjs";
 import { checkChainRpcs } from "./system-b-rpc-health.mjs";
@@ -97,6 +98,18 @@ export async function createActivatorService(options = {}) {
   const config = options.config || readActivatorConfig();
   const wallet = options.wallet || await loadKey(config);
   const roles = options.roles || await loadSystemBRoles();
+  const version = options.version || marketsContractVersion();
+  if (version === 3) {
+    // V3 vaults come from CreateX with a salt only the activator can use.
+    if (!roles.vaultSalt || !roles.activator || getAddress(roles.activator) !== getAddress(wallet.address)) {
+      throw new Error("V3 activation needs vaultSalt and an activator role that matches the activator key.");
+    }
+    predictVaultV3Address(roles);
+  }
+  // The transaction that creates a chain's vault: a plain creation in V2, a CreateX call in V3.
+  const deployRequest = (chain) => (version === 3
+    ? { to: CREATEX_ADDRESS, data: vaultV3DeployData(roles) }
+    : { data: vaultDeployData(chain, roles) });
   const destinationProvider = options.destinationProvider || createMarketRpcProvider(config.destinationRpcUrl, BigInt(ARITHMOS_CHAIN_ID));
   const sources = options.sourceProviders || createSourceProviderPool();
   const fetchImpl = options.fetchImpl || fetch;
@@ -152,8 +165,12 @@ export async function createActivatorService(options = {}) {
       throw Object.assign(new Error(`${chain.name} cannot be activated right now: its public RPCs are not answering the requests Arithmos needs. Try again later.`), { statusCode: 503 });
     }
     const provider = await sources.get(chain.chainId);
-    const data = vaultDeployData(chain, roles);
-    const gas = await provider.estimateGas({ from: wallet.address, data }).catch(() => VAULT_DEPLOY_GAS_FALLBACK);
+    if (version === 3 && !/^0x[0-9a-f]{2,}$/i.test((await provider.getCode(CREATEX_ADDRESS)) || "0x")) {
+      throw Object.assign(new Error(`${chain.name} cannot be activated yet: the CreateX factory is not deployed there.`), { statusCode: 503 });
+    }
+    const request = deployRequest(chain);
+    const data = request.data;
+    const gas = await provider.estimateGas({ from: wallet.address, ...request }).catch(() => VAULT_DEPLOY_GAS_FALLBACK);
     const { price } = await gasPrice(provider);
     const rollupFee = await l1Fee(chain.chainId, provider, data).catch(() => 0n);
     const confirmL1 = await l1Fee(chain.chainId, provider, `0x${"ab".repeat(900)}`).catch(() => 0n);
@@ -250,6 +267,16 @@ export async function createActivatorService(options = {}) {
     logger.info?.(`Chain ${job.chainId} relayer reserve sent: ${job.reserve} wei.`);
   }
 
+  // Tells the relayer where the new lane starts, so it scans from the vault's first block.
+  async function announceLane(job) {
+    if (!config.relayerUrl || !config.activationToken) return;
+    await fetchImpl(`${config.relayerUrl}/lanes/start-block`, {
+      method: "POST",
+      headers: { authorization: `Bearer ${config.activationToken}`, "content-type": "application/json" },
+      body: JSON.stringify({ chainId: job.chainId, blockNumber: job.deployBlock }),
+    }).catch(() => {});
+  }
+
   async function advance(key) {
     const job = state.jobs[key];
     if (!job || busyChains.has(job.chainId)) return;
@@ -282,10 +309,24 @@ export async function createActivatorService(options = {}) {
       if (job.status === "paid") {
         job.status = "deploying";
         await persist();
+        if (version === 3) {
+          // Already created by an earlier attempt: the address is fixed, so reuse it.
+          const predicted = predictVaultV3Address(roles);
+          const existingCode = await provider.getCode(predicted);
+          if (existingCode && !/^0x0*$/.test(existingCode)) {
+            job.vault = predicted;
+            job.deployBlock = Number(await provider.send("eth_blockNumber", []));
+            job.status = "attesting";
+            await persist();
+            await announceLane(job);
+          }
+        }
+      }
+      if (job.status === "deploying" && !job.deployTxHash) {
         const signer = wallet.connect(provider);
         let sent;
         try {
-          sent = await signer.sendTransaction({ data: vaultDeployData(chain, roles) });
+          sent = await signer.sendTransaction(deployRequest(chain));
         } catch (error) {
           return await refund(job, provider, `Vault deployment could not be sent: ${error?.shortMessage || error?.message}`);
         }
@@ -298,17 +339,11 @@ export async function createActivatorService(options = {}) {
           job.spent = (receipt ? receipt.gasUsed * (receipt.gasPrice ?? 0n) : 0n).toString();
           return await refund(job, provider, "The vault deployment transaction failed.");
         }
-        job.vault = getAddress(receipt.contractAddress);
+        job.vault = version === 3 ? predictVaultV3Address(roles) : getAddress(receipt.contractAddress);
         job.deployBlock = receipt.blockNumber;
         job.status = "attesting";
         await persist();
-        if (config.relayerUrl && config.activationToken) {
-          await fetchImpl(`${config.relayerUrl}/lanes/start-block`, {
-            method: "POST",
-            headers: { authorization: `Bearer ${config.activationToken}`, "content-type": "application/json" },
-            body: JSON.stringify({ chainId: job.chainId, blockNumber: job.deployBlock }),
-          }).catch(() => {});
-        }
+        await announceLane(job);
       }
       if (job.status === "attesting") {
         // The reserve never blocks activation: a failed transfer is retried on the next pass.

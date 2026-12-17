@@ -1,4 +1,5 @@
 import { Contract, Interface, getAddress } from "ethers";
+import { domainVersions, marketsContractVersion } from "./system-b-contract-version.mjs";
 
 export const ARITHMOS_MARKET_CHAIN_ID = 7_777_002n;
 export const MARKET_ATTESTATION_WINDOW_SECONDS = 60 * 60;
@@ -209,9 +210,10 @@ export const MARKET_FEE_CLAIM_TYPES = {
 };
 
 function makeDomain(name, chainId, verifyingContract) {
+  const versions = domainVersions();
   return {
     name,
-    version: "2",
+    version: name === "Arithmos Market Gateway" ? versions.gateway : versions.sourceVault,
     chainId: Number(chainId),
     verifyingContract: getAddress(verifyingContract),
   };
@@ -511,7 +513,8 @@ export async function verifyMarketReturnForSourceRelease({
     gateway.pendingReturns(requestId),
     sourceVault.processedReturns(requestId),
     gateway.sourceVaultByChain(BigInt(sourceChainId)),
-    sourceVault.paused(),
+    // V3 vaults cannot be paused and have no paused() view.
+    marketsContractVersion() === 3 ? false : sourceVault.paused(),
     sourceProvider.getBlock("latest"),
     sourceVault.attestationNonce(),
   ]);

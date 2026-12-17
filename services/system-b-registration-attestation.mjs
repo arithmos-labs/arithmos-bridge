@@ -17,6 +17,7 @@ import {
   findRobinhoodAllowlistedAsset,
 } from "./robinhood-asset-allowlist.mjs";
 import { hashPonsListing, hashRobinhoodAllowlistListing } from "./market-registration-attestation.mjs";
+import { domainVersions } from "./system-b-contract-version.mjs";
 
 export const OPEN_LISTING_VERSION = 4;
 export const NATIVE_LISTING_VERSION = 5;
@@ -99,7 +100,7 @@ function typedData({ chainId, sourceVaultAddress, token, creator, name, symbol, 
   const deadlineValue = BigInt(deadline);
   if (deadlineValue <= now || deadlineValue > now + 300n) reject("Market registration attestations expire within five minutes.");
   return {
-    domain: { name: "Arithmos Source Market Vault", version: "2", chainId: Number(chainId), verifyingContract: getAddress(sourceVaultAddress) },
+    domain: { name: "Arithmos Source Market Vault", version: domainVersions().sourceVault, chainId: Number(chainId), verifyingContract: getAddress(sourceVaultAddress) },
     types: REGISTER_MARKET_TYPES,
     value: {
       token: getAddress(token),

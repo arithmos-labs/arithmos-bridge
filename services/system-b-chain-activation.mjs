@@ -6,7 +6,8 @@
 
 import { Contract, getAddress } from "ethers";
 import { ARITHMOS_CHAIN_ID, chainById } from "./system-b-chains.mjs";
-import { vaultDeployData } from "./system-b-vault-artifact.mjs";
+import { VAULT_V3_ABI, predictVaultV3Address, vaultDeployData } from "./system-b-vault-artifact.mjs";
+import { domainVersions, marketsContractVersion } from "./system-b-contract-version.mjs";
 
 export const ADD_SOURCE_CHAIN_TYPES = {
   AddSourceChain: [
@@ -30,10 +31,11 @@ export async function verifyChainActivation({
   deployTransactionHash,
   roles,
   requiredConfirmations = 12,
+  version = marketsContractVersion(),
 }) {
   const chain = chainById(sourceChainId);
   if (!chain || (chain.status !== "activatable" && chain.status !== "live")) reject("This chain cannot be activated.", 400);
-  if (!/^0x[0-9a-fA-F]{64}$/.test(deployTransactionHash || "") || !/^0x[0-9a-fA-F]{40}$/.test(vaultAddress || "")) {
+  if (!/^0x[0-9a-fA-F]{40}$/.test(vaultAddress || "") || (version !== 3 && !/^0x[0-9a-fA-F]{64}$/.test(deployTransactionHash || ""))) {
     reject("Provide the vault address and its deployment transaction hash.", 400);
   }
   const [sourceNetwork, destinationNetwork] = await Promise.all([sourceProvider.getNetwork(), destinationProvider.getNetwork()]);
@@ -58,29 +60,51 @@ export async function verifyChainActivation({
     reject("Configured roles do not match the hub attestor set.", 503);
   }
 
-  const [transaction, receipt, latest] = await Promise.all([
-    sourceProvider.getTransaction(deployTransactionHash),
-    sourceProvider.getTransactionReceipt(deployTransactionHash),
-    // Raw call: ethers briefly caches identical block queries.
-    sourceProvider.send("eth_blockNumber", []),
-  ]);
-  if (!transaction || !receipt || receipt.status !== 1) reject("The vault deployment transaction is missing or failed.");
-  if (transaction.to !== null) reject("The vault must be created directly by its deployment transaction.");
-  if (!receipt.contractAddress || getAddress(receipt.contractAddress) !== getAddress(vaultAddress)) {
-    reject("The deployment transaction did not create this vault address.");
+  if (version === 3) {
+    await verifyV3Vault({ sourceChainId, sourceProvider, vaultAddress, roles, requiredConfirmations });
+  } else {
+    const [transaction, receipt, latest] = await Promise.all([
+      sourceProvider.getTransaction(deployTransactionHash),
+      sourceProvider.getTransactionReceipt(deployTransactionHash),
+      // Raw call: ethers briefly caches identical block queries.
+      sourceProvider.send("eth_blockNumber", []),
+    ]);
+    if (!transaction || !receipt || receipt.status !== 1) reject("The vault deployment transaction is missing or failed.");
+    if (transaction.to !== null) reject("The vault must be created directly by its deployment transaction.");
+    if (!receipt.contractAddress || getAddress(receipt.contractAddress) !== getAddress(vaultAddress)) {
+      reject("The deployment transaction did not create this vault address.");
+    }
+    if (BigInt(latest) - BigInt(receipt.blockNumber) + 1n < BigInt(requiredConfirmations)) {
+      reject("The vault deployment does not have enough confirmations yet.");
+    }
+    if (transaction.data.toLowerCase() !== vaultDeployData(chain, roles).toLowerCase()) {
+      reject("The vault bytecode or constructor arguments are not canonical.");
+    }
+    const code = await sourceProvider.getCode(vaultAddress);
+    if (!code || code === "0x") reject("The vault has no contract code.");
   }
-  if (BigInt(latest) - BigInt(receipt.blockNumber) + 1n < BigInt(requiredConfirmations)) {
-    reject("The vault deployment does not have enough confirmations yet.");
-  }
-  if (transaction.data.toLowerCase() !== vaultDeployData(chain, roles).toLowerCase()) {
-    reject("The vault bytecode or constructor arguments are not canonical.");
-  }
-  const code = await sourceProvider.getCode(vaultAddress);
-  if (!code || code === "0x") reject("The vault has no contract code.");
 
   return {
-    domain: { name: "Arithmos Market Gateway", version: "2", chainId: Number(ARITHMOS_CHAIN_ID), verifyingContract: getAddress(gatewayAddress) },
+    domain: { name: "Arithmos Market Gateway", version: domainVersions(version).gateway, chainId: Number(ARITHMOS_CHAIN_ID), verifyingContract: getAddress(gatewayAddress) },
     types: ADD_SOURCE_CHAIN_TYPES,
     value: { sourceChainId: BigInt(sourceChainId), sourceVault: getAddress(vaultAddress), nonce },
   };
+}
+
+// A V3 vault is created by CreateX with the activator-guarded salt. Its CREATE2
+// address commits to the canonical creation code and constructor arguments, so
+// an address match plus finalized code proves the vault is canonical.
+async function verifyV3Vault({ sourceChainId, sourceProvider, vaultAddress, roles, requiredConfirmations }) {
+  if (!roles.vaultSalt || !roles.activator) reject("The V3 vault salt and activator are not configured.", 503);
+  if (getAddress(vaultAddress) !== predictVaultV3Address(roles)) reject("The vault is not at the canonical V3 address.");
+  const latest = BigInt(await sourceProvider.send("eth_blockNumber", []));
+  const finalizedBlock = latest - BigInt(requiredConfirmations) + 1n;
+  if (finalizedBlock < 0n) reject("The vault deployment does not have enough confirmations yet.");
+  const code = await sourceProvider.send("eth_getCode", [getAddress(vaultAddress), `0x${finalizedBlock.toString(16)}`]);
+  if (!code || /^0x0*$/.test(code)) reject("The vault deployment does not have enough confirmations yet.");
+  const vault = new Contract(vaultAddress, VAULT_V3_ABI, sourceProvider);
+  const [vaultChainId, destinationChainId] = await Promise.all([vault.SOURCE_CHAIN_ID(), vault.DESTINATION_CHAIN_ID()]);
+  if (vaultChainId !== BigInt(sourceChainId) || destinationChainId !== BigInt(roles.destinationChainId)) {
+    reject("The vault was deployed for a different chain.");
+  }
 }

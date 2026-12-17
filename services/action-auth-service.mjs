@@ -18,10 +18,12 @@ import {
   validatePublicKey,
 } from "@theqrl/mldsa87";
 import { createMarketRpcProvider } from "./market-rpc-provider.mjs";
+import { domainVersions } from "./system-b-contract-version.mjs";
 
 export const ARITHMOS_ACTION_CHAIN_ID = 7_777_002n;
 export const ACTION_AUTH_DOMAIN_NAME = "Arithmos Action Verifier";
-export const ACTION_AUTH_DOMAIN_VERSION = "1";
+// "1" for the V2 contracts, "3" for V3 (ARITHMOS_MARKETS_CONTRACT_VERSION).
+export const ACTION_AUTH_DOMAIN_VERSION = domainVersions().actionVerifier;
 export const ACTION_AUTH_CONTEXT = new TextEncoder().encode("ARITHMOS_ACTION_V1");
 export const ACTION_AUTH_TYPES = {
   ActionAuthorization: [

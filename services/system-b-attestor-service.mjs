@@ -24,7 +24,7 @@ import {
 } from "./system-b-proof-verifier.mjs";
 import { verifySystemBRegistrationRequest } from "./system-b-registration-attestation.mjs";
 import { verifyChainActivation } from "./system-b-chain-activation.mjs";
-import { chainById } from "./system-b-chains.mjs";
+import { ARITHMOS_CHAIN_ID, chainById } from "./system-b-chains.mjs";
 import { createMarketRpcProvider } from "./market-rpc-provider.mjs";
 
 const here = path.dirname(fileURLToPath(import.meta.url));
@@ -64,11 +64,16 @@ function positiveInteger(env, key, fallback, max) {
 export async function loadSystemBRoles(file = process.env.SYSTEM_B_ROLES_FILE || path.join(here, "system-b-roles.json")) {
   const raw = JSON.parse(await readFile(file, "utf8"));
   return {
+    destinationChainId: Number(raw.destinationChainId || ARITHMOS_CHAIN_ID),
     attestors: raw.attestors.map(getAddress),
     threshold: Number(raw.attestorThreshold),
     foundation: getAddress(raw.foundation),
-    operations: getAddress(raw.operations),
+    // V2 only: the V3 contracts have no operations address.
+    operations: raw.operations ? getAddress(raw.operations) : null,
     relayer: getAddress(raw.marketRelayer),
+    activator: raw.activator ? getAddress(raw.activator) : null,
+    // V3 only: CreateX salt for the source vault, guarded by the activator.
+    vaultSalt: raw.vaultSalt || null,
   };
 }
 

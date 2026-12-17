@@ -28,6 +28,7 @@ import { createMarketRpcProvider } from "./market-rpc-provider.mjs";
 import { createSourceProviderPool } from "./system-b-attestor-service.mjs";
 import { DEFAULT_CONFIRMATIONS, NATIVE_TOKEN, chainById } from "./system-b-chains.mjs";
 import { quoteTransactionCost } from "./system-b-gas.mjs";
+import { domainVersions } from "./system-b-contract-version.mjs";
 
 const DEFAULT_DESTINATION_RPC = "https://rpc.arithmos.fun";
 const POLL_INTERVAL_MS = 5_000;
@@ -649,7 +650,7 @@ export async function createSystemBRelayer(options = {}) {
     });
     const latest = await currentLane.provider.getBlock("latest");
     const deadline = BigInt((latest?.timestamp ?? Math.floor(Date.now() / 1000)) + RELAY_QUOTE_TTL_SECONDS);
-    const domain = { name: "Arithmos Source Market Vault", version: "2", chainId: currentLane.chainId, verifyingContract: currentLane.vaultAddress };
+    const domain = { name: "Arithmos Source Market Vault", version: domainVersions().sourceVault, chainId: currentLane.chainId, verifyingContract: currentLane.vaultAddress };
     const signature = await wallet.signTypedData(domain, { RelayQuote: [{ name: "fee", type: "uint256" }, { name: "deadline", type: "uint256" }] }, { fee, deadline });
     return { chainId: currentLane.chainId, vault: currentLane.vaultAddress, fee, deadline, signature };
   }

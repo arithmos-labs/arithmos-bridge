@@ -1,5 +1,6 @@
 import { Contract, getAddress, verifyTypedData } from "ethers";
 import { ARITHMOS_MARKET_CHAIN_ID } from "./market-bridge-proof-verifier.mjs";
+import { domainVersions } from "./system-b-contract-version.mjs";
 
 const FACTORY_ABI = [
   "function vaultOf(address) view returns (address)",
@@ -139,13 +140,13 @@ export async function relayUserLedgerSetup({
   const registerSignature = checkedSignature(body?.registerSignature, "registerSignature");
   const factoryDomain = {
     name: "Arithmos User Vault Factory",
-    version: "1",
+    version: domainVersions().userVaultFactory,
     chainId: Number(ARITHMOS_MARKET_CHAIN_ID),
     verifyingContract: await factory.getAddress(),
   };
   const verifierDomain = {
     name: "Arithmos Action Verifier",
-    version: "1",
+    version: domainVersions().actionVerifier,
     chainId: Number(ARITHMOS_MARKET_CHAIN_ID),
     verifyingContract: await verifier.getAddress(),
   };
