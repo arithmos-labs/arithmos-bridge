@@ -12,6 +12,25 @@
 - An operations EOA is configured immutably. It can immediately sweep all balances from a selected source market or Arithmos vault/system module. Sweeping Robinhood custody or the Arithmos gateway permanently pauses that bridge contract. The EOA has no timelock or multisig protection.
 - A UserVault is a contract belonging to one connected EOA. The EOA is not the Arithmos market-token recipient. Market tokens may only be transferred to registered user or system vaults, except an authorized vault may transfer to the fixed operations EOA during emergency sweep.
 
+## Version 3: ownerless contracts
+
+V2 was the mainnet test release. It kept an owner and a fixed operations address with an emergency sweep, so funds could be rescued if a bug appeared. V3 replaces it with contracts that have no privileged path at all. The V3 source is in [`contracts/v3`](../contracts/v3).
+
+- No owner, no admin, no emergency withdrawal, no pause, no upgrade. The attestor set, threshold, foundation, relayer, market registrar and action-auth signer are fixed at deployment and can never change.
+- The deployer wires the Arithmos contracts once (`initialize`, `setBridgeIssuer`, `setGateway`, `setSystemModules`). Each call works one time only; after that the deployer has no power over any contract.
+- Assets leave a source vault only for a finalized Unshield or backing exit confirmed by 2 of 3 attestors, as a fee claim, or as a refund of a deposit that was never credited. Every Ledger action still needs the owner's wallet signature plus the ML-DSA-87 permit.
+- The source vault constructor has no chain-specific arguments (the chain ID is read from the block). Every vault is created through CreateX (`0xba5Ed099633D3B313e4D5F7bdc1305d3c28ba5Ed`) with a salt guarded by the activator address, so the vault has one address on every source chain and only the activator can create it there.
+- A native-coin market registers through `registerNativeMarket`, which takes the attested name and symbol hashes.
+- Ledgers refuse native ARITHM: with no sweep, coins sent to a Ledger could never leave it.
+- Every V3 contract exposes `ARITHMOS_ABOUT` and the project links as constants, listed first under Read Contract on explorers.
+- Services select the generation with `ARITHMOS_MARKETS_CONTRACT_VERSION` (2 or 3).
+
+Accepted trade-offs: with no rotation, losing two attestor keys stops Unshield permanently, and two stolen attestor keys could release funds with no way to pause. The attestor and action-auth keys must therefore be backed up offline. V3 is tested (including V2-vs-V3 parity for every user flow) but has not had an independent audit.
+
+The V3 contracts are under the Business Source License 1.1 until 2028-12-18, then GPL-3.0-or-later. See [contracts/v3/LICENSE](../contracts/v3/LICENSE).
+
+Status: built and tested, not deployed yet. The sections below describe V2.
+
 ## Contract roles
 
 ### Robinhood Chain
