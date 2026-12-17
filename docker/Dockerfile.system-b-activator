@@ -33,6 +33,8 @@ COPY --chown=node:node services/market-registration-attestation.mjs ./market-reg
 COPY --chown=node:node services/system-b-chain-activation.mjs ./system-b-chain-activation.mjs
 COPY --chown=node:node services/market-rpc-provider.mjs ./market-rpc-provider.mjs
 COPY --chown=node:node services/system-b-roles.json ./system-b-roles.json
+COPY --chown=node:node services/system-b-roles-v3.json ./system-b-roles-v3.json
+COPY --chown=node:node services/system-b-contract-version.mjs ./system-b-contract-version.mjs
 COPY --chown=node:node services/system-b-artifacts ./system-b-artifacts
 COPY docker/market-service-entrypoint.sh \
   /usr/local/bin/market-service-entrypoint.sh
