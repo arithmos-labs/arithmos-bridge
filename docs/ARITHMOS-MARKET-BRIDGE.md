@@ -29,7 +29,24 @@ Accepted trade-offs: with no rotation, losing two attestor keys stops Unshield p
 
 The V3 contracts are under the Business Source License 1.1 until 2028-12-18, then GPL-3.0-or-later. See [contracts/v3/LICENSE](../contracts/v3/LICENSE).
 
-Status: built and tested, not deployed yet. The sections below describe V2.
+### V3 mainnet deployment
+
+V3 is live. It launched on Robinhood Chain; Ethereum, BNB Chain and every other supported chain are activated by users from the Markets UI, and each gets its vault at the same address. The deploy script's verification passed every check (code, one-time wiring, roles, attestor set, vault registration).
+
+Arithmos 7777002:
+
+| Contract | Address |
+| --- | --- |
+| Market gateway | `0x243091104cC62ade74f75628dcA0eEf614465382` |
+| Ledger (UserVault) factory | `0x0aFD88C2f81fc8175acc34Bf0C309759E76D1355` |
+| Market token factory | `0x7210B58685ef5132031a47DB1e491Feb8BC636d0` |
+| Backing vault | `0x57363c37327E7cF8eD5Ad3E54277794bcbC6a46A` |
+| Fee burn reserve | `0xB46931297BB3458065c1EbAFa70bAbcDe582F5fE` |
+| Action verifier | `0xbeA683D8ae646B3Cad95836ccB7F08E648c2CA84` |
+
+Source vault, the same on every chain: `0x8888da0d17469eD2e4498Cc4415224E669Bc8888` (live on Robinhood Chain 4663).
+
+The V2 contracts below are retired: the services no longer serve them, and their remaining balances are swept to the V2 operations address. The sections below describe V2.
 
 ## Contract roles
 
