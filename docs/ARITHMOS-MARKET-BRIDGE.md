@@ -127,8 +127,8 @@ The following work remains before a production release:
 
 1. Finish full-flow test coverage for fee-claim submission, return cancellation recovery, and browser-to-relayer action authorization; then run one release test against independently operated services and both target chains.
 2. Complete an independent security review of the Solidity and JavaScript ML-DSA/action-authorization boundaries, including the immutable emergency sweep, service signing keys, relayer limits, and key rotation.
-3. Provision separate persistent keys and volumes for the three market attestors, action-auth signer, relayer, and API/indexer services on Railway. No signer private keys are present in the deployment repository.
-4. Start the persistent indexer, API, action-auth service, three attestors, relayer, and faucet on Railway. Use the Robinhood vault deployment block `134234091` as the source scan start.
+3. Provision separate persistent keys and volumes for the three market attestors, action-auth signer, relayer, and API/indexer services. No signer private keys are present in the deployment repository.
+4. Start the persistent indexer, API, action-auth service, three attestors, relayer, and faucet. Use the Robinhood vault deployment block `134234091` as the source scan start.
 5. Fund the faucet only after confirming its budget; the deployed contract has no withdrawal path.
 6. Run one low-value live Shield → credit → Unshield → source release → finalization cycle, plus Add Backing → seven-day lock → exit, fee claim/burn, faucet replay rejection, and cancellation recovery.
 7. Complete the independent review and confirm service budgets and recovery procedures, then connect `markets.arithmos.fun` with TLS only after the full live cycle passes.

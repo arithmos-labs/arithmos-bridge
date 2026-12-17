@@ -2,7 +2,7 @@
 
 ## Current phase boundary
 
-This document covers authorization only. It does not implement market registration, relaying, shielding, unshielding, backing, claims, faucet calls, Railway deployment, or mainnet contract deployment. Those remain locked until this authorization phase is implemented and verified.
+This document covers authorization only. It does not implement market registration, relaying, shielding, unshielding, backing, claims, faucet calls, service hosting, or mainnet contract deployment. Those remain locked until this authorization phase is implemented and verified.
 
 The new verifier and authorization service are source code only. They are not deployed, and no live contract address is configured.
 
