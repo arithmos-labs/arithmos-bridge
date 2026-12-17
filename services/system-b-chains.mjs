@@ -290,6 +290,17 @@ export const SYSTEM_B_CHAINS = [
   { chainId: 324, key: "zksync", name: "zkSync Era", status: "coming-soon", reason: "Needs a zkSync-specific compiler build." },
 ];
 
+// The V3 launch can cover fewer chains than V2. ARITHMOS_MARKETS_LAUNCH_CHAINS lists
+// the chain IDs whose vault is deployed at launch (comma-separated); every other
+// "live" chain becomes activatable, so users activate it from the UI.
+const launchChainIds = String(globalThis.process?.env?.ARITHMOS_MARKETS_LAUNCH_CHAINS || "")
+  .split(",").map((value) => Number(value.trim())).filter((value) => Number.isSafeInteger(value) && value > 0);
+if (launchChainIds.length) {
+  for (const chain of SYSTEM_B_CHAINS) {
+    if (chain.status === "live" && !launchChainIds.includes(chain.chainId)) chain.status = "activatable";
+  }
+}
+
 export const LIVE_CHAINS = SYSTEM_B_CHAINS.filter((chain) => chain.status === "live");
 export const ACTIVATABLE_CHAINS = SYSTEM_B_CHAINS.filter((chain) => chain.status === "activatable");
 /** Chains with vetted RPC and contract support (live now or activatable on demand). */
