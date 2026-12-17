@@ -32,7 +32,7 @@ function chain(t, chainId) {
   const gp = ganache.provider({ chain: { chainId, hardfork: "london" }, logging: { quiet: true },
     wallet: { accounts: [payer, activator, admin].map((x) => ({ secretKey: x.privateKey, balance: `0x${parseEther("100").toString(16)}` })) } });
   t.after(() => gp.disconnect());
-  const provider = new BrowserProvider(gp);
+  const provider = new BrowserProvider(gp, undefined, { cacheTimeout: -1 });
   provider.pollingInterval = 50;
   return { provider, mine: (n = 1) => Promise.all(Array.from({ length: n }, () => gp.request({ method: "evm_mine", params: [] }))) };
 }

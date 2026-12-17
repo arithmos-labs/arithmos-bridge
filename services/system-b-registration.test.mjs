@@ -31,7 +31,7 @@ async function setup(t) {
   const gp = ganache.provider({ chain: { chainId: 1, hardfork: "london" }, logging: { quiet: true },
     wallet: { accounts: [...attestors, creator, w("5"), w("6"), w("7")].map((x) => ({ secretKey: x.privateKey, balance: `0x${parseEther("100").toString(16)}` })) } });
   t.after(() => gp.disconnect());
-  const provider = new BrowserProvider(gp);
+  const provider = new BrowserProvider(gp, undefined, { cacheTimeout: -1 });
   const signer = await provider.getSigner(creator.address);
   const c = await compiled;
   const deploy = async (a, args) => { const x = await new ContractFactory(a.abi, `0x${a.evm.bytecode.object}`, signer).deploy(...args); await x.waitForDeployment(); return x; };

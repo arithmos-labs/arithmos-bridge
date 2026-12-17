@@ -84,7 +84,7 @@ function chain(t, chainId) {
     wallet: { accounts: [...attestors, creator, user, foundation, relayer, admin].map((x) => ({ secretKey: x.privateKey, balance: `0x${parseEther("1000").toString(16)}` })) },
   });
   t.after(() => gp.disconnect());
-  return new BrowserProvider(gp);
+  return new BrowserProvider(gp, undefined, { cacheTimeout: -1 });
 }
 async function deploy(artifact, signer, args = []) {
   const c = await new ContractFactory(artifact.abi, `0x${artifact.evm.bytecode.object}`, signer).deploy(...args);
