@@ -769,6 +769,8 @@ test("verified source deposits and return locks settle across two local chains",
       value: returnAmount,
     })
   ).wait();
+  // ethers caches block-number reads for a moment; let the cache expire before polling.
+  await new Promise((resolve) => setTimeout(resolve, 300));
   await relayer.pollOnce();
   assert.equal(await testToken.balanceOf(depositor.address), returnAmount);
   assert.equal((await vault.assets(entryId)).lockedBalance, amount - returnAmount);
