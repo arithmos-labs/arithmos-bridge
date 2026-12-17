@@ -685,7 +685,9 @@ export async function createSystemBRelayer(options = {}) {
         || String(value.deadline) !== request.deadline || value.listingHash.toLowerCase() !== request.listingHash.toLowerCase()) {
       throw new Error("Attested registration does not match the request.");
     }
-    return { chainId, vault: currentLane.vaultAddress, ponsVersion: Number(value.ponsVersion), listingHash: value.listingHash, deadline: String(value.deadline), signatures };
+    // nameHash and symbolHash let a V3 native-coin registration call registerNativeMarket.
+    return { chainId, vault: currentLane.vaultAddress, ponsVersion: Number(value.ponsVersion), listingHash: value.listingHash, deadline: String(value.deadline),
+      nameHash: value.nameHash, symbolHash: value.symbolHash, signatures };
   }
 
   const server = createServer(async (request, response) => {
