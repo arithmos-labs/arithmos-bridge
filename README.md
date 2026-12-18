@@ -9,6 +9,18 @@ Off-chain services and contracts that move assets between source chains and Arit
 | Action signatures | ML-DSA-87 (post-quantum) |
 | Public RPC | https://rpc.arithmos.fun |
 | Explorer | https://explorer.arithmos.fun |
+| Live source chain | Robinhood Chain (4663) |
+
+## Robinhood Chain (4663)
+
+Robinhood Chain is the first live source chain. Assets shielded from Robinhood Chain are held in the market vault below and credited to the owner's Ledger on Arithmos; Unshield releases them back from the same vault after the attestor quorum confirms.
+
+| Contract | Address |
+| --- | --- |
+| Market vault (V3, ownerless) | [`0x8888da0d17469eD2e4498Cc4415224E669Bc8888`](https://robinhoodchain.blockscout.com/address/0x8888da0d17469eD2e4498Cc4415224E669Bc8888) |
+| Market vault (V2, retired) | [`0x6d5058b6E4AA2Ba214dC75a003250F70d4EDe482`](https://robinhoodchain.blockscout.com/address/0x6d5058b6E4AA2Ba214dC75a003250F70d4EDe482) |
+
+The V3 vault has the same address on every source chain, so other chains that users activate from Markets get this address too. Contract source: [`contracts/v3/ArithmosSourceMarketVaultV3.sol`](contracts/v3/ArithmosSourceMarketVaultV3.sol). Chain configuration: [`services/`](services/) (chain ID `4663`).
 
 ## Repository layout
 
