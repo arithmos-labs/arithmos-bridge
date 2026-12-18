@@ -19,6 +19,14 @@ Robinhood Chain is the first live source chain. Assets shielded from Robinhood C
 | --- | --- |
 | Market vault (V3, ownerless) | [`0x8888da0d17469eD2e4498Cc4415224E669Bc8888`](https://robinhoodchain.blockscout.com/address/0x8888da0d17469eD2e4498Cc4415224E669Bc8888) |
 | Market vault (V2, retired) | [`0x6d5058b6E4AA2Ba214dC75a003250F70d4EDe482`](https://robinhoodchain.blockscout.com/address/0x6d5058b6E4AA2Ba214dC75a003250F70d4EDe482) |
+| Market vault (V1, retired) | [`0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773`](https://robinhoodchain.blockscout.com/address/0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773) |
+
+Why the earlier versions are retired:
+
+- **V1** was the first release: one vault on Robinhood Chain only. V2 replaced it with multi-chain contracts, one vault per source chain and chains that users can activate themselves.
+- **V2** was the mainnet test release. It kept an owner and an emergency sweep so funds could be rescued if a bug appeared. V3 replaces it with ownerless contracts: no owner, no admin, no pause and no upgrade.
+
+The services no longer serve V1 or V2. Full V1 and V2 addresses on every chain are in [docs/ARITHMOS-MARKET-BRIDGE.md](docs/ARITHMOS-MARKET-BRIDGE.md).
 
 The V3 vault has the same address on every source chain, so other chains that users activate from Markets get this address too. Contract source: [`contracts/v3/ArithmosSourceMarketVaultV3.sol`](contracts/v3/ArithmosSourceMarketVaultV3.sol). Chain configuration: [`services/`](services/) (chain ID `4663`).
 

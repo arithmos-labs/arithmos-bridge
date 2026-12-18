@@ -90,7 +90,7 @@ The fixed operations EOA can move all balances held by a chosen UserVault, backi
 
 ## Mainnet contract deployment
 
-The current (V2) market contracts are deployed on Arithmos 7777002, with one source vault on each active source chain. These are the addresses the live service reports at `https://markets.arithmos.fun/market-api/readiness`. The deployment script verified runtime bytecode, constructor roles, attestor sets, and the linked factory, gateway, backing, and fee modules. This confirms deployment and wiring only; it is not a source-code verification or an independent security audit.
+The V2 market contracts (retired) were deployed on Arithmos 7777002, with one source vault on each active source chain. These were the addresses the service reported at `https://markets.arithmos.fun/market-api/readiness`. The deployment script verified runtime bytecode, constructor roles, attestor sets, and the linked factory, gateway, backing, and fee modules. This confirms deployment and wiring only; it is not a source-code verification or an independent security audit.
 
 Arithmos 7777002:
 
@@ -115,7 +115,7 @@ Source vaults:
 
 The same deployer deploys on every chain, so one address can belong to different contracts on different chains (for example `0x6d50…e482` is the Robinhood source vault and the Arithmos market gateway). Always read an address together with its chain ID.
 
-The first (V1) deployment is retired and no longer used by the service: Robinhood vault `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` on chain 4663, and on Arithmos the UserVault factory `0x731bE9e7C886c08CAD225033F2Ec6255b46AAd68`, market-token factory `0xDf22Bc6D7CDcCB546A67855DbCDc5c38Ea328202`, action verifier `0x88F573C850949a4554c4AC312b15EA6Df8160DF2`, fee-burn reserve `0x005EE28552E0558D1Bf815efBa2e6340c4975D23`, market gateway `0x942227432CCE49295FF0B66Fa77e9cb7689307b8` and backing vault `0x7dcfCf3bFD0ab6275f640A0c95d827A7F0295d87`.
+The first (V1) deployment is retired and no longer used by the service. V1 had a single vault on Robinhood Chain; V2 replaced it with one vault per source chain and user-activated chains. V1 addresses: Robinhood vault `0x1568A6b89559f6a6D761Fa4ebf8a26cccb218773` on chain 4663, and on Arithmos the UserVault factory `0x731bE9e7C886c08CAD225033F2Ec6255b46AAd68`, market-token factory `0xDf22Bc6D7CDcCB546A67855DbCDc5c38Ea328202`, action verifier `0x88F573C850949a4554c4AC312b15EA6Df8160DF2`, fee-burn reserve `0x005EE28552E0558D1Bf815efBa2e6340c4975D23`, market gateway `0x942227432CCE49295FF0B66Fa77e9cb7689307b8` and backing vault `0x7dcfCf3bFD0ab6275f640A0c95d827A7F0295d87`.
 
 The faucet has a per-wallet one-time claim guard and a maximum global claim count of `uint256.max`; it is funded with ARITHM and has paid six claims of 10 ARITHM each (999,940 ARITHM left on 2026-12-16).
 
