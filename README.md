@@ -84,7 +84,9 @@ docker build -f docker/Dockerfile.market-relayer -t arithmos-market-relayer .
 
 - [Market bridge design](docs/ARITHMOS-MARKET-BRIDGE.md)
 - [Action authorization](docs/ARITHMOS-ACTION-AUTH.md)
-- Developer docs: https://docs.arithmos.fun
+- Docs: https://docs.arithmos.fun
+- Developer docs: https://developers.arithmos.fun
+- Markets API (OpenAPI 3.1): https://markets.arithmos.fun/openapi.json
 
 ## License
 
