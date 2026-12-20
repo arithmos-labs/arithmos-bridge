@@ -44,7 +44,7 @@ Arithmos 7777002:
 | Fee burn reserve | `0xB46931297BB3458065c1EbAFa70bAbcDe582F5fE` |
 | Action verifier | `0xbeA683D8ae646B3Cad95836ccB7F08E648c2CA84` |
 
-Source vault, the same on every chain: `0x8888da0d17469eD2e4498Cc4415224E669Bc8888` (live on Robinhood Chain 4663).
+Source vault, the same on every chain: `0x8888da0d17469eD2e4498Cc4415224E669Bc8888`, live on Robinhood Chain (4663), Ethereum (1), Base (8453) and BNB Chain (56). Other supported chains are activated by users from the Markets app.
 
 The V2 contracts below are retired: the services no longer serve them, and their remaining balances are swept to the V2 operations address. The sections below describe V2.
 

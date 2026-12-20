@@ -9,11 +9,15 @@ Off-chain services and contracts that move assets between source chains and Arit
 | Action signatures | ML-DSA-87 (post-quantum) |
 | Public RPC | https://rpc.arithmos.fun |
 | Explorer | https://explorer.arithmos.fun |
-| Live source chain | Robinhood Chain (4663) |
+| Live source chains | Robinhood Chain (4663), Ethereum (1), Base (8453), BNB Chain (56) |
+
+## Source vault (V3)
+
+The V3 source vault has the same address on every source chain: [`0x8888da0d17469eD2e4498Cc4415224E669Bc8888`](https://robinhoodchain.blockscout.com/address/0x8888da0d17469eD2e4498Cc4415224E669Bc8888). It is live on Robinhood Chain, [Ethereum](https://etherscan.io/address/0x8888da0d17469eD2e4498Cc4415224E669Bc8888), [Base](https://basescan.org/address/0x8888da0d17469eD2e4498Cc4415224E669Bc8888) and [BNB Chain](https://bscscan.com/address/0x8888da0d17469eD2e4498Cc4415224E669Bc8888); users activate other supported chains from the Markets app. Assets shielded into the vault are credited to the owner's Ledger on Arithmos, and Unshield releases them back from the same vault after the attestor quorum confirms.
 
 ## Robinhood Chain (4663)
 
-Robinhood Chain is the first live source chain. Assets shielded from Robinhood Chain are held in the market vault below and credited to the owner's Ledger on Arithmos; Unshield releases them back from the same vault after the attestor quorum confirms.
+Robinhood Chain was the first live source chain; V1 ran on Robinhood Chain only.
 
 | Contract | Address |
 | --- | --- |
